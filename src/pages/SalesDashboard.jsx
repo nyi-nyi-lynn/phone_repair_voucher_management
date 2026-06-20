@@ -3,9 +3,17 @@ import PatternPad from "../components/PatternPad";
 
 function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
   const [patternOpen, setPatternOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setErrorMessage("");
+
+    const imei = (formData.imei || "").trim();
+    if (imei && !/^\d{15}$/.test(imei)) {
+      setErrorMessage("IMEI သည် ဂဏန်း 15 လုံးတိတိ ဖြစ်ရပါမည်။");
+      return;
+    }
 
     const created = await onCreateVoucher(formData);
     if (created) {
@@ -70,6 +78,50 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           onChange={(e) => onFormDataChange({ repair_part: e.target.value })}
           className="w-full p-2 border rounded"
         />
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder="IMEI (15 ဂဏန်းရှိလျှင်သာ)"
+          value={formData.imei}
+          onChange={(e) => onFormDataChange({ imei: e.target.value })}
+          className="w-full p-2 border rounded"
+        />
+        <input
+          type="text"
+          placeholder="Accessories (ဥပမာ - Charger, Box)"
+          value={formData.accessories}
+          onChange={(e) => onFormDataChange({ accessories: e.target.value })}
+          className="w-full p-2 border rounded"
+        />
+        <input
+          type="text"
+          placeholder="Device Condition (ဥပမာ - Cracked screen, No power)"
+          value={formData.device_condition}
+          onChange={(e) =>
+            onFormDataChange({ device_condition: e.target.value })
+          }
+          className="w-full p-2 border rounded"
+        />
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Estimated Cost"
+          value={formData.estimated_cost}
+          onChange={(e) =>
+            onFormDataChange({ estimated_cost: e.target.value })
+          }
+          className="w-full p-2 border rounded"
+        />
+        <select
+          value={formData.priority}
+          onChange={(e) => onFormDataChange({ priority: e.target.value })}
+          className="w-full p-2 border rounded"
+        >
+          <option value="normal">normal</option>
+          <option value="urgent">urgent</option>
+          <option value="vip">vip</option>
+        </select>
         <div className="space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
@@ -103,6 +155,11 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           onChange={(e) => onFormDataChange({ staff_notes: e.target.value })}
           className="w-full p-2 border rounded h-24"
         />
+        {errorMessage && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
+            {errorMessage}
+          </p>
+        )}
         <button
           type="submit"
           className="w-full bg-blue-600 text-white p-2 rounded font-medium hover:bg-blue-700"

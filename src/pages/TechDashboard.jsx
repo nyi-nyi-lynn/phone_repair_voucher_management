@@ -22,7 +22,6 @@ const STATUS_CLASSES = {
 
 const STATUS_OPTIONS = [
   "စစ်ဆေးနေဆဲ",
-  "ပြင်ဆင်နေသည်",
   "ပြုပြင်ပြီး",
   "ပြုပြင်မရပါ",
 ];
@@ -31,6 +30,7 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
   const [editingId, setEditingId] = useState(null);
   const [techNotes, setTechNotes] = useState("");
   const [techStatus, setTechStatus] = useState("စစ်ဆေးနေဆဲ");
+  const [finalCost, setFinalCost] = useState("");
 
   const resolveStatusLabel = (status) => STATUS_LABELS[status] || status;
 
@@ -49,17 +49,20 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
     setEditingId(voucher.id);
     setTechNotes(voucher.tech_notes || "");
     setTechStatus(resolveStatusLabel(voucher.status));
+    setFinalCost(voucher.final_cost ?? "");
   };
 
   const handleUpdate = async (id) => {
     const updated = await onTechUpdate(id, {
       tech_notes: techNotes,
       status: techStatus,
+      final_cost: finalCost === "" ? null : Number(finalCost),
     });
 
     if (updated) {
       setEditingId(null);
       setTechNotes("");
+      setFinalCost("");
     }
   };
 
@@ -77,15 +80,34 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
         vouchers.map((voucher) => {
           const label = resolveStatusLabel(voucher.status);
           const patternPassword = isPatternPassword(voucher.device_password);
+          const priority = voucher.priority || "normal";
+          const voucherNumber = voucher.voucher_no ? `#${voucher.voucher_no}` : `#ID-${voucher.id}`;
+          const priorityBorderClass =
+            priority === "urgent"
+              ? "border-orange-500"
+              : priority === "vip"
+                ? "border-purple-500"
+                : "border-blue-500";
+          const priorityBadgeClass =
+            priority === "urgent"
+              ? "bg-orange-100 text-orange-800"
+              : priority === "vip"
+                ? "bg-purple-100 text-purple-800"
+                : "bg-gray-100 text-gray-700";
 
           return (
             <div
               key={voucher.id}
-              className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-500 space-y-3"
+              className={`bg-white p-5 rounded-xl shadow-sm border-l-4 ${priorityBorderClass} space-y-3`}
             >
               <div className="flex justify-between text-sm text-gray-500">
-                <span>တောင်းခံ ID: #{voucher.id}</span>
+                <span>တောင်းခံ ID: {voucherNumber}</span>
                 <span>📅 {new Date(voucher.created_at).toLocaleDateString("en-GB")}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${priorityBadgeClass}`}>
+                  {priority}
+                </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm text-gray-700">
                 <p>
@@ -103,6 +125,21 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                   <span className="text-red-500 font-semibold">
                     {voucher.repair_part}
                   </span>
+                </p>
+                <p>
+                  <strong>IMEI:</strong> {voucher.imei || "-"}
+                </p>
+                <p>
+                  <strong>Accessories:</strong> {voucher.accessories || "-"}
+                </p>
+                <p>
+                  <strong>Device Condition:</strong> {voucher.device_condition || "-"}
+                </p>
+                <p>
+                  <strong>Estimated Cost:</strong> {voucher.estimated_cost ?? "-"}
+                </p>
+                <p>
+                  <strong>Final Cost:</strong> {voucher.final_cost ?? "-"}
                 </p>
                 <p>
                   <strong>အခြေအနေ:</strong> {renderStatusBadge(label)}
@@ -141,7 +178,7 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                         <select
                           value={techStatus}
                           onChange={(e) => setTechStatus(e.target.value)}
-                          className="p-2 border rounded text-sm"
+                          className="w-full p-2 border rounded text-sm bg-white"
                         >
                           {STATUS_OPTIONS.map((status) => (
                             <option key={status} value={status}>
@@ -149,6 +186,15 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                             </option>
                           ))}
                         </select>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={finalCost}
+                          onChange={(e) => setFinalCost(e.target.value)}
+                          placeholder="Final Cost"
+                          className="p-2 border rounded text-sm"
+                        />
                         <button
                           onClick={() => handleUpdate(voucher.id)}
                           className="bg-green-600 text-white px-3 py-1 rounded text-sm"

@@ -10,6 +10,11 @@ const INITIAL_FORM_DATA = {
   customer_phone: "",
   phone_model: "",
   repair_part: "",
+  imei: "",
+  accessories: "",
+  device_condition: "",
+  estimated_cost: "",
+  priority: "normal",
   staff_notes: "",
   device_password: "",
 };
@@ -51,8 +56,22 @@ function App() {
     setFormData((current) => ({ ...current, ...patch }));
   };
 
+  const normalizeVoucherData = (voucherData) => ({
+    ...voucherData,
+    imei: voucherData.imei?.trim() || "",
+    accessories: voucherData.accessories?.trim() || "",
+    device_condition: voucherData.device_condition?.trim() || "",
+    estimated_cost:
+      voucherData.estimated_cost === "" || voucherData.estimated_cost == null
+        ? null
+        : Number(voucherData.estimated_cost),
+    priority: voucherData.priority || "normal",
+  });
+
   const handleCreateVoucher = async (voucherData) => {
-    const { error } = await supabase.from("vouchers").insert([voucherData]);
+    const { error } = await supabase
+      .from("vouchers")
+      .insert([normalizeVoucherData(voucherData)]);
 
     if (error) return false;
 
@@ -65,7 +84,13 @@ function App() {
   const handleTechUpdate = async (id, updates) => {
     const { error } = await supabase
       .from("vouchers")
-      .update(updates)
+      .update({
+        ...updates,
+        final_cost:
+          updates.final_cost === "" || updates.final_cost == null
+            ? null
+            : Number(updates.final_cost),
+      })
       .eq("id", id);
 
     if (error) return false;
