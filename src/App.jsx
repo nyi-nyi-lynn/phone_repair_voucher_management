@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "./supabase/supabaseClient";
 import SalesDashboard from "./pages/SalesDashboard";
 import TechDashboard from "./pages/TechDashboard";
@@ -14,9 +15,11 @@ const INITIAL_FORM_DATA = {
 };
 
 function App() {
-  const [role, setRole] = useState("sales");
   const [vouchers, setVouchers] = useState([]);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const role = location.pathname === "/tech" ? "tech" : "sales";
 
   useEffect(() => {
     const fetchVouchers = async () => {
@@ -80,7 +83,7 @@ function App() {
         </h1>
         <div className="flex flex-wrap gap-2 bg-gray-200 p-1 rounded-lg">
           <button
-            onClick={() => setRole("sales")}
+            onClick={() => navigate("/sales")}
             className={`px-4 py-2 rounded-md font-medium transition ${
               role === "sales" ? "bg-blue-600 text-white shadow" : "text-gray-700"
             }`}
@@ -88,7 +91,7 @@ function App() {
             အရောင်းဝန်ထမ်း View
           </button>
           <button
-            onClick={() => setRole("tech")}
+            onClick={() => navigate("/tech")}
             className={`px-4 py-2 rounded-md font-medium transition ${
               role === "tech" ? "bg-blue-600 text-white shadow" : "text-gray-700"
             }`}
