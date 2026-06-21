@@ -164,22 +164,28 @@ function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {role === "sales" && (
-              <div 
-                ref={createVoucherRef}
-                className={activeView === "create-voucher" ? "lg:col-span-3" : ""}
-              >
-                <SalesDashboard
-                  formData={formData}
-                  onFormDataChange={updateFormData}
-                  onCreateVoucher={handleCreateVoucher}
-                  vouchers={vouchers}
-                />
-              </div>
-            )}
+          {activeView === "create-voucher" ? (
+            <div ref={createVoucherRef} className="w-full">
+              <SalesDashboard
+                formData={formData}
+                onFormDataChange={updateFormData}
+                onCreateVoucher={handleCreateVoucher}
+                vouchers={vouchers}
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {role === "sales" && (
+                <div ref={createVoucherRef}>
+                  <SalesDashboard
+                    formData={formData}
+                    onFormDataChange={updateFormData}
+                    onCreateVoucher={handleCreateVoucher}
+                    vouchers={vouchers}
+                  />
+                </div>
+              )}
 
-            {activeView !== "create-voucher" && (
               <div
                 className={
                   role === "sales"
@@ -187,7 +193,7 @@ function App() {
                     : "lg:col-span-3 space-y-4"
                 }
               >
-                {location.pathname !== "/sales/create" && activeView !== "create-voucher" && (
+                {activeView !== "create-voucher" && (
                   <VoucherFilterBar
                     filters={filters}
                     onFilterChange={handleFilterChange}
@@ -207,8 +213,8 @@ function App() {
                 onTechUpdate={handleTechUpdate}
               />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

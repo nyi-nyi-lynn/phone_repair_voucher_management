@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/authContext';
 import { useVoucher } from '../contexts/VoucherContext';
 import VoucherFilterBar from '../components/VoucherFilterBar';
@@ -8,6 +8,7 @@ export default function DashboardLayout() {
   const { user, role, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { loading, filters, handleFilterChange, handleClearFilters } = useVoucher();
 
   return (
@@ -106,11 +107,13 @@ export default function DashboardLayout() {
 
       {/* 🚀 MAIN CONTENT AREA (WITH PERFECT VISUAL SPACING AND PADDING) */}
       <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 overflow-y-auto">
-        <VoucherFilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onClearFilters={handleClearFilters}
-        />
+        {location.pathname !== "/sales/create" && (
+          <VoucherFilterBar
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onClearFilters={handleClearFilters}
+          />
+        )}
         
         {loading && (
           <div className="bg-white p-4 rounded-xl shadow-sm text-center mb-4">
