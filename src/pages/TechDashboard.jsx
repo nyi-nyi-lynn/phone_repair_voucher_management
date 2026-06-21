@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge";
 import VoucherTimeline from "../components/VoucherTimeline";
 import { supabase } from "../supabase/supabaseClient";
@@ -31,6 +32,7 @@ const STATUS_OPTIONS = [
 ];
 
 function TechDashboard({ vouchers, role, onTechUpdate }) {
+  const navigate = useNavigate();
   const [editingId, setEditingId] = useState(null);
   const [techNotes, setTechNotes] = useState("");
   const [techStatus, setTechStatus] = useState("စစ်ဆေးနေဆဲ");
@@ -122,7 +124,8 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
           return (
             <div
               key={voucher.id}
-              className={`bg-white p-5 rounded-xl shadow-sm border-l-4 ${priorityBorderClass} space-y-3`}
+              onClick={() => navigate(`/voucher/${voucher.id}`)}
+              className={`bg-white p-5 rounded-xl shadow-sm border-l-4 ${priorityBorderClass} space-y-3 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all`}
             >
               <div className="flex justify-between text-sm text-gray-500">
                 <span>တောင်းခံ ID: {voucherNumber}</span>
@@ -198,7 +201,7 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
               </div>
 
               {role === "tech" && (
-                <div className="pt-2 border-t border-gray-100">
+                <div className="pt-2 border-t border-gray-100" onClick={(e) => e.stopPropagation()}>
                   {editingId === voucher.id ? (
                     <div className="space-y-3">
                       <textarea
@@ -229,13 +232,19 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                           className="p-2 border rounded text-sm"
                         />
                         <button
-                          onClick={() => handleUpdate(voucher.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleUpdate(voucher.id);
+                          }}
                           className="bg-green-600 text-white px-3 py-1 rounded text-sm"
                         >
                           ပို့မည်
                         </button>
                         <button
-                          onClick={() => setEditingId(null)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingId(null);
+                          }}
                           className="bg-gray-400 text-white px-3 py-1 rounded text-sm"
                         >
                           ပယ်ဖျက်
@@ -260,7 +269,10 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                     </div>
                   ) : (
                     <button
-                      onClick={() => handleEditStart(voucher)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditStart(voucher);
+                      }}
                       className="bg-blue-50 text-blue-600 px-3 py-1.5 rounded text-xs font-semibold hover:bg-blue-100"
                     >
                       ⚙️ တုံ့ပြန်ချက်/အခြေအနေ ပြင်ဆင်ရန်
