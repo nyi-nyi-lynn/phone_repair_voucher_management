@@ -16,6 +16,7 @@ const INITIAL_FORM_DATA = {
   priority: "normal",
   staff_notes: "",
   device_password: "",
+  status: "စစ်ဆေးနေဆဲ",
 };
 
 const VoucherContext = createContext(null);

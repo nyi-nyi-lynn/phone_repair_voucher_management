@@ -52,7 +52,7 @@ function PatternPad({ onPatternChange, onClear }) {
         </button>
       </div>
       <div
-        className="grid grid-cols-3 gap-3 touch-none"
+        className="mx-auto max-w-[280px] aspect-square grid grid-cols-3 gap-4 touch-none"
         onPointerUp={handlePatternEnd}
       >
         {PATTERN_GRID.flat().map((id) => {
@@ -65,14 +65,12 @@ function PatternPad({ onPatternChange, onClear }) {
               onPointerDown={() => handlePatternStart(id)}
               onPointerEnter={() => handlePatternEnter(id)}
               onPointerUp={handlePatternEnd}
-              className={`aspect-square rounded-full border-2 text-lg font-bold transition duration-150 ${
+              className={`aspect-square rounded-full border-2 transition duration-150 ${
                 selected
-                  ? "border-blue-600 bg-blue-100 text-blue-700"
-                  : "border-slate-300 bg-white text-slate-700"
+                  ? "border-blue-500 bg-blue-500"
+                  : "border-slate-300 bg-white"
               }`}
-            >
-              {id}
-            </button>
+            />
           );
         })}
       </div>

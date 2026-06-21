@@ -166,7 +166,10 @@ function App() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {role === "sales" && (
-              <div ref={createVoucherRef}>
+              <div 
+                ref={createVoucherRef}
+                className={activeView === "create-voucher" ? "lg:col-span-3" : ""}
+              >
                 <SalesDashboard
                   formData={formData}
                   onFormDataChange={updateFormData}
@@ -176,18 +179,21 @@ function App() {
               </div>
             )}
 
-            <div
-              className={
-                role === "sales"
-                  ? "lg:col-span-2 space-y-4"
-                  : "lg:col-span-3 space-y-4"
-              }
-            >
-              <VoucherFilterBar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onClearFilters={handleClearFilters}
-              />
+            {activeView !== "create-voucher" && (
+              <div
+                className={
+                  role === "sales"
+                    ? "lg:col-span-2 space-y-4"
+                    : "lg:col-span-3 space-y-4"
+                }
+              >
+                {location.pathname !== "/sales/create" && activeView !== "create-voucher" && (
+                  <VoucherFilterBar
+                    filters={filters}
+                    onFilterChange={handleFilterChange}
+                    onClearFilters={handleClearFilters}
+                  />
+                )}
               
               {loading && (
                 <div className="bg-white p-4 rounded-xl shadow-sm text-center">
@@ -200,7 +206,8 @@ function App() {
                 role={role}
                 onTechUpdate={handleTechUpdate}
               />
-            </div>
+              </div>
+            )}
           </div>
         </main>
       </div>
