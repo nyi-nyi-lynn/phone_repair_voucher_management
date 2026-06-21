@@ -5,6 +5,7 @@ import SalesDashboard from "./pages/SalesDashboard";
 import TechDashboard from "./pages/TechDashboard";
 import VoucherFilterBar from "./components/VoucherFilterBar";
 import useVoucherQuery from "./hooks/useVoucherQuery";
+import { useVoucherRealtime } from "./hooks/useVoucherRealtime";
 
 const INITIAL_FORM_DATA = {
   customer_name: "",
@@ -23,11 +24,33 @@ const INITIAL_FORM_DATA = {
 
 function App() {
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [vouchers, setVouchers] = useState([]);
   const location = useLocation();
   const navigate = useNavigate();
   const role = location.pathname === "/tech" ? "tech" : "sales";
   
-  const { vouchers, loading, filters, handleFilterChange, handleClearFilters } = useVoucherQuery();
+  const { vouchers: initialVouchers, loading, filters, handleFilterChange, handleClearFilters } = useVoucherQuery();
+
+  useEffect(() => {
+    setVouchers(initialVouchers);
+  }, [initialVouchers]);
+
+  const handleRealtimeInsert = (newItem) => {
+    setVouchers((current) => {
+      if (current.some((v) => v.id === newItem.id)) {
+        return current;
+      }
+      return [newItem, ...current];
+    });
+  };
+
+  const handleRealtimeUpdate = (updatedItem) => {
+    setVouchers((current) =>
+      current.map((v) => (v.id === updatedItem.id ? updatedItem : v))
+    );
+  };
+
+  useVoucherRealtime(handleRealtimeInsert, handleRealtimeUpdate);
 
   const updateFormData = (patch) => {
     setFormData((current) => ({ ...current, ...patch }));
