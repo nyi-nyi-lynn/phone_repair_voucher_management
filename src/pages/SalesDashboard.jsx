@@ -1,7 +1,8 @@
 import { useState } from "react";
 import PatternPad from "../components/PatternPad";
+import KPICard from "../components/KPICard";
 
-function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
+function SalesDashboard({ formData, onFormDataChange, onCreateVoucher, vouchers }) {
   const [patternOpen, setPatternOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -31,12 +32,59 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
     }
   };
 
+  const getTodayVouchers = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    const today = new Date().toDateString();
+    return vouchers.filter((v) => new Date(v.created_at).toDateString() === today).length;
+  };
+
+  const getPendingVouchers = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    return vouchers.filter((v) => v.status === "စစ်ဆေးနေဆဲ").length;
+  };
+
+  const getEstimatedRevenue = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    return vouchers
+      .filter((v) => v.status !== "ပြုပြင်မရပါ")
+      .reduce((sum, v) => sum + (v.estimated_cost || 0), 0);
+  };
+
+  const todayVouchers = getTodayVouchers();
+  const pendingVouchers = getPendingVouchers();
+  const estimatedRevenue = getEstimatedRevenue();
+
   return (
-    <div className="bg-white p-4 rounded-xl shadow-sm h-fit">
-      <h2 className="text-sm font-bold mb-3 text-gray-800">
-        🧾 တောင်းခံအသစ်ဖွင့်ရန်
-      </h2>
-      <form onSubmit={handleSubmit} className="space-y-2">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <KPICard
+          title="ဒီနေ့ ဖွင့်သည်"
+          value={todayVouchers}
+          icon="📝"
+          bgColor="bg-blue-50"
+          textColor="text-blue-600"
+        />
+        <KPICard
+          title="စောင့်ဆိုင်းနေသည်"
+          value={pendingVouchers}
+          icon="⏳"
+          bgColor="bg-yellow-50"
+          textColor="text-yellow-600"
+        />
+        <KPICard
+          title="ခန့်မှန်း ဝင်ငွေ"
+          value={`${estimatedRevenue.toLocaleString()} MMK`}
+          icon="💰"
+          bgColor="bg-green-50"
+          textColor="text-green-600"
+        />
+      </div>
+
+      <div className="bg-white p-4 rounded-xl shadow-sm h-fit">
+        <h2 className="text-sm font-bold mb-3 text-gray-800">
+          🧾 တောင်းခံအသစ်ဖွင့်ရန်
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-2">
         <input
           type="text"
           placeholder="အမည်"
@@ -169,6 +217,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           တောင်းခံသိမ်းပြီး ဆာဗစ်ထံပို့မည်
         </button>
       </form>
+      </div>
     </div>
   );
 }

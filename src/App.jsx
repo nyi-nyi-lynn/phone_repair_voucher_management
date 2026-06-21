@@ -103,6 +103,7 @@ function App() {
             formData={formData}
             onFormDataChange={updateFormData}
             onCreateVoucher={handleCreateVoucher}
+            vouchers={vouchers}
           />
         )}
 

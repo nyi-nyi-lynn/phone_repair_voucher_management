@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge";
 import VoucherTimeline from "../components/VoucherTimeline";
+import KPICard from "../components/KPICard";
 import { supabase } from "../supabase/supabaseClient";
 import { useAuth } from "../contexts/authContext";
 
@@ -40,6 +41,32 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
   const [comment, setComment] = useState("");
   const [timelineKeys, setTimelineKeys] = useState({});
   const { user } = useAuth();
+
+  const getMyQueueCount = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    return vouchers.filter((v) => v.status !== "ပြုပြင်ပြီး" && v.status !== "ပြုပြင်မရပါ").length;
+  };
+
+  const getCompletedToday = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    const today = new Date().toDateString();
+    return vouchers.filter((v) => v.status === "ပြုပြင်ပြီး" && new Date(v.created_at).toDateString() === today).length;
+  };
+
+  const getPendingRepairs = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    return vouchers.filter((v) => v.status === "ပြင်ဆင်နေသည်").length;
+  };
+
+  const getUrgentItems = () => {
+    if (!vouchers || vouchers.length === 0) return 0;
+    return vouchers.filter((v) => v.priority === "urgent" && v.status !== "ပြုပြင်ပြီး" && v.status !== "ပြုပြင်မရပါ").length;
+  };
+
+  const myQueueCount = getMyQueueCount();
+  const completedToday = getCompletedToday();
+  const pendingRepairs = getPendingRepairs();
+  const urgentItems = getUrgentItems();
 
   const resolveStatusLabel = (status) => STATUS_LABELS[status] || status;
 
@@ -97,6 +124,37 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
 
   return (
     <>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        <KPICard
+          title="ကျွန်ုပ်တို့ စာရင်း"
+          value={myQueueCount}
+          icon="📋"
+          bgColor="bg-blue-50"
+          textColor="text-blue-600"
+        />
+        <KPICard
+          title="ဒီနေ့ ပြီးဆုံး"
+          value={completedToday}
+          icon="✅"
+          bgColor="bg-green-50"
+          textColor="text-green-600"
+        />
+        <KPICard
+          title="ပြင်ဆင်နေသည်"
+          value={pendingRepairs}
+          icon="🔧"
+          bgColor="bg-yellow-50"
+          textColor="text-yellow-600"
+        />
+        <KPICard
+          title="အရေးကြီးဆုံး"
+          value={urgentItems}
+          icon="🔥"
+          bgColor="bg-orange-50"
+          textColor="text-orange-600"
+        />
+      </div>
+
       <h2 className="text-sm font-bold text-gray-800">📋 လက်ရှိပြုပြင်ရေးစာရင်းများ</h2>
       {vouchers.length === 0 ? (
         <p className="text-gray-500 text-center bg-white p-4 rounded-xl text-xs">
