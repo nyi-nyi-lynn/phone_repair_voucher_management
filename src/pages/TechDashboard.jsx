@@ -1,4 +1,8 @@
 import { useState } from "react";
+import StatusBadge from "../components/StatusBadge";
+import VoucherTimeline from "../components/VoucherTimeline";
+import { supabase } from "../supabase/supabaseClient";
+import { useAuth } from "../contexts/authContext";
 
 const STATUS_LABELS = {
   checking: "စစ်ဆေးနေဆဲ",
@@ -31,19 +35,11 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
   const [techNotes, setTechNotes] = useState("");
   const [techStatus, setTechStatus] = useState("စစ်ဆေးနေဆဲ");
   const [finalCost, setFinalCost] = useState("");
+  const [comment, setComment] = useState("");
+  const [timelineKeys, setTimelineKeys] = useState({});
+  const { user } = useAuth();
 
   const resolveStatusLabel = (status) => STATUS_LABELS[status] || status;
-
-  const renderStatusBadge = (status) => {
-    const label = resolveStatusLabel(status);
-    const badgeClass = STATUS_CLASSES[label] || "bg-gray-100 text-gray-700";
-
-    return (
-      <span className={`px-2 py-0.5 rounded text-xs uppercase font-bold ${badgeClass}`}>
-        {label}
-      </span>
-    );
-  };
 
   const handleEditStart = (voucher) => {
     setEditingId(voucher.id);
@@ -63,6 +59,34 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
       setEditingId(null);
       setTechNotes("");
       setFinalCost("");
+      setComment("");
+    }
+  };
+
+  const handleCommentSubmit = async (e, voucherId) => {
+    e.preventDefault();
+    if (!comment.trim() || !user?.id) return;
+
+    const actionType = role === "tech" ? "TECH_COMMENT" : "STAFF_COMMENT";
+
+    const { error } = await supabase.from("voucher_logs").insert([
+      {
+        voucher_id: voucherId,
+        action: actionType,
+        new_value: comment.trim(),
+        performed_by: user.id,
+      },
+    ]);
+
+    if (error) {
+      console.error("Error inserting comment:", error);
+      alert("မှတ်ချက်ပေးပို့ရန် အဆင်မပြေဖြစ်နေပါသည်။");
+    } else {
+      setComment("");
+      setTimelineKeys((prev) => ({
+        ...prev,
+        [voucherId]: (prev[voucherId] || 0) + 1,
+      }));
     }
   };
 
@@ -142,7 +166,7 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                   <strong>Final Cost:</strong> {voucher.final_cost ?? "-"}
                 </p>
                 <p>
-                  <strong>အခြေအနေ:</strong> {renderStatusBadge(label)}
+                  <strong>အခြေအနေ:</strong> <StatusBadge status={label} />
                 </p>
               </div>
 
@@ -164,10 +188,19 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                 </p>
               </div>
 
+              <div className="border-t border-gray-100 pt-3">
+                <VoucherTimeline 
+                  key={timelineKeys[voucher.id] || 0} 
+                  voucherId={voucher.id} 
+                  limit={3} 
+                  showViewAllButton={true} 
+                />
+              </div>
+
               {role === "tech" && (
                 <div className="pt-2 border-t border-gray-100">
                   {editingId === voucher.id ? (
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <textarea
                         placeholder="ပြစ်ချက် သို့မဟုတ် အသိပေးလိုသည်များကို ရေးရန်..."
                         value={techNotes}
@@ -208,6 +241,22 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                           ပယ်ဖျက်
                         </button>
                       </div>
+                      <form onSubmit={(e) => handleCommentSubmit(e, voucher.id)} className="space-y-2">
+                        <textarea
+                          placeholder="မှတ်ချက် ထည့်သွင်းရန်..."
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          className="w-full p-2 border rounded text-sm resize-none"
+                          rows={2}
+                        />
+                        <button
+                          type="submit"
+                          disabled={!comment.trim()}
+                          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        >
+                          ပို့မည်/Comment
+                        </button>
+                      </form>
                     </div>
                   ) : (
                     <button

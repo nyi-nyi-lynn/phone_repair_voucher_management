@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import App from "../App";
 import ProtectedRoute from "../components/ProtectedRoute";
 import LoginPage from "../pages/LoginPage";
+import VoucherDetailPage from "../pages/VoucherDetailPage";
 
 function AppRoutes() {
   return (
@@ -20,6 +21,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={["tech", "admin"]}>
             <App />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/voucher/:id"
+        element={
+          <ProtectedRoute allowedRoles={["sales", "tech", "admin"]}>
+            <VoucherDetailPage />
           </ProtectedRoute>
         }
       />
