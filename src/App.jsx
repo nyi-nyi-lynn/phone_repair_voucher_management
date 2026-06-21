@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "./supabase/supabaseClient";
 import SalesDashboard from "./pages/SalesDashboard";
 import TechDashboard from "./pages/TechDashboard";
+import VoucherFilterBar from "./components/VoucherFilterBar";
+import useVoucherQuery from "./hooks/useVoucherQuery";
 
 const INITIAL_FORM_DATA = {
   customer_name: "",
@@ -20,45 +22,12 @@ const INITIAL_FORM_DATA = {
 };
 
 function App() {
-  const [vouchers, setVouchers] = useState([]);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const location = useLocation();
   const navigate = useNavigate();
   const role = location.pathname === "/tech" ? "tech" : "sales";
-
-  useEffect(() => {
-    const fetchVouchers = async () => {
-      const { data, error } = await supabase
-        .from("vouchers")
-        .select(`
-          *,
-          created_by_profile:created_by(full_name),
-          assigned_tech_profile:assigned_tech(full_name)
-        `)
-        .order("id", { ascending: false });
-
-      if (!error) {
-        setVouchers(data);
-      }
-    };
-
-    void fetchVouchers();
-  }, []);
-
-  const fetchVouchers = async () => {
-    const { data, error } = await supabase
-      .from("vouchers")
-      .select(`
-        *,
-        created_by_profile:created_by(full_name),
-        assigned_tech_profile:assigned_tech(full_name)
-      `)
-      .order("id", { ascending: false });
-
-    if (!error) {
-      setVouchers(data);
-    }
-  };
+  
+  const { vouchers, loading, filters, handleFilterChange, handleClearFilters } = useVoucherQuery();
 
   const updateFormData = (patch) => {
     setFormData((current) => ({ ...current, ...patch }));
@@ -85,7 +54,7 @@ function App() {
 
     alert("တောင်းခံဖွင့်ပြီးလျှင် အောင်မြင်ပါသည်။");
     setFormData(INITIAL_FORM_DATA);
-    await fetchVouchers();
+    handleFilterChange(filters);
     return true;
   };
 
@@ -98,7 +67,7 @@ function App() {
     if (error) return false;
 
     alert("သတင်းစကား ပေးပို့ပြီးပါပြီ။");
-    await fetchVouchers();
+    handleFilterChange(filters);
     return true;
   };
 
@@ -144,6 +113,18 @@ function App() {
               : "lg:col-span-3 space-y-4"
           }
         >
+          <VoucherFilterBar
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onClearFilters={handleClearFilters}
+          />
+          
+          {loading && (
+            <div className="bg-white p-4 rounded-xl shadow-sm text-center">
+              <p className="text-xs text-gray-500">ဒေတာ ရယူနေသည်...</p>
+            </div>
+          )}
+          
           <TechDashboard
             vouchers={vouchers}
             role={role}
