@@ -4,12 +4,15 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
+import { VoucherProvider } from "./contexts/VoucherContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <VoucherProvider>
+          <AppRoutes />
+        </VoucherProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>
