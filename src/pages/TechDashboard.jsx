@@ -97,9 +97,9 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
 
   return (
     <>
-      <h2 className="text-lg font-bold text-gray-800">📋 လက်ရှိပြုပြင်ရေးစာရင်းများ</h2>
+      <h2 className="text-sm font-bold text-gray-800">📋 လက်ရှိပြုပြင်ရေးစာရင်းများ</h2>
       {vouchers.length === 0 ? (
-        <p className="text-gray-500 text-center bg-white p-6 rounded-xl">
+        <p className="text-gray-500 text-center bg-white p-4 rounded-xl text-xs">
           မှတ်တမ်းမရှိသေးပါ။
         </p>
       ) : (
@@ -125,96 +125,94 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
             <div
               key={voucher.id}
               onClick={() => navigate(`/voucher/${voucher.id}`)}
-              className={`bg-white p-5 rounded-xl shadow-sm border-l-4 ${priorityBorderClass} space-y-3 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all`}
+              className={`bg-white p-4 rounded-xl shadow-sm border-l-4 ${priorityBorderClass} space-y-2 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all active:scale-[0.99] active:bg-gray-50`}
             >
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>တောင်းခံ ID: {voucherNumber}</span>
-                <span>📅 {new Date(voucher.created_at).toLocaleDateString("en-GB")}</span>
+              <div className="flex justify-between items-center text-xs text-gray-500">
+                <span className="font-semibold">{voucherNumber}</span>
+                <span className="text-xs">📅 {new Date(voucher.created_at).toLocaleDateString("en-GB")}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              {(voucher.created_by_profile?.full_name || voucher.assigned_tech_profile?.full_name) && (
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {voucher.created_by_profile?.full_name && (
+                    <span className="text-gray-600">
+                      <strong>ဖွင့်သူ:</strong> {voucher.created_by_profile.full_name}
+                    </span>
+                  )}
+                  {voucher.assigned_tech_profile?.full_name && (
+                    <span className="text-gray-600">
+                      <strong>တာဝန်ယူသူ:</strong> {voucher.assigned_tech_profile.full_name}
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-1">
                 <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${priorityBadgeClass}`}>
                   {priority}
                 </span>
+                <StatusBadge status={label} />
               </div>
-              <div className="grid grid-cols-2 gap-2 text-sm text-gray-700">
-                <p>
-                  <strong>ဖုန်းပိုင်ရှင်:</strong> {voucher.customer_name} (
-                  {voucher.customer_phone})
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-xs text-gray-700">
+                <p className="truncate">
+                  <strong>ပိုင်ရှင်:</strong> {voucher.customer_name}
                 </p>
-                <p>
-                  <strong>ဖုန်းမော်ဒယ်:</strong>{" "}
+                <p className="truncate">
+                  <strong>ဖုန်း:</strong> {voucher.customer_phone}
+                </p>
+                <p className="truncate">
+                  <strong>နေရပ်:</strong> {voucher.customer_address || "မသတ်မှတ်ရသေး"}
+                </p>
+                <p className="truncate">
+                  <strong>မော်ဒယ်:</strong>{" "}
                   <span className="text-blue-600 font-semibold">
                     {voucher.phone_model}
                   </span>
                 </p>
-                <p>
+                <p className="truncate">
                   <strong>ပြုပြင်မည့်အစိတ်အပိုင်း:</strong>{" "}
                   <span className="text-red-500 font-semibold">
                     {voucher.repair_part}
                   </span>
                 </p>
-                <p>
-                  <strong>IMEI:</strong> {voucher.imei || "-"}
+                <p className="truncate">
+                  <strong>ခန့်မှန်း:</strong> {voucher.estimated_cost ? `${Number(voucher.estimated_cost).toLocaleString()} MMK` : "-"}
                 </p>
-                <p>
-                  <strong>Accessories:</strong> {voucher.accessories || "-"}
+                <p className="truncate">
+                  <strong>ကုန်ကျငွေ:</strong> {voucher.final_cost ? `${Number(voucher.final_cost).toLocaleString()} MMK` : "-"}
                 </p>
-                <p>
-                  <strong>Device Condition:</strong> {voucher.device_condition || "-"}
-                </p>
-                <p>
-                  <strong>Estimated Cost:</strong> {voucher.estimated_cost ?? "-"}
-                </p>
-                <p>
-                  <strong>Final Cost:</strong> {voucher.final_cost ?? "-"}
-                </p>
-                <p>
-                  <strong>အခြေအနေ:</strong> <StatusBadge status={label} />
-                </p>
+                {patternPassword && (
+                  <p className="truncate text-blue-600">
+                    <strong>🔐 Password:</strong> {voucher.device_password}
+                  </p>
+                )}
               </div>
 
-              <div className="bg-gray-50 p-3 rounded text-sm space-y-1">
-                <p className="text-gray-600">
-                  💬 <strong>အရောင်းဝန်ထမ်း မှတ်ချက်:</strong>{" "}
-                  {voucher.staff_notes || "-"}
-                </p>
-                <p
-                  className={`text-gray-700 ${
-                    patternPassword ? "border border-blue-200 bg-blue-50 p-2 rounded" : ""
-                  }`}
-                >
-                  🔐 <strong>ဖုန်း Password:</strong> {voucher.device_password || "-"}
-                </p>
-                <p className="text-blue-600">
-                  🛠️ <strong>ဆာဗစ်သမား တုံ့ပြန်ချက်:</strong>{" "}
-                  {voucher.tech_notes || "စစ်ဆေးနေဆဲ..."}
-                </p>
-              </div>
-
-              <div className="border-t border-gray-100 pt-3">
+              <div className="border-t border-gray-100 pt-2">
                 <VoucherTimeline 
                   key={timelineKeys[voucher.id] || 0} 
                   voucherId={voucher.id} 
                   limit={3} 
                   showViewAllButton={true} 
+                  legacyStaffNotes={voucher.staff_notes}
+                  legacyTechNotes={voucher.tech_notes}
                 />
               </div>
 
               {role === "tech" && (
                 <div className="pt-2 border-t border-gray-100" onClick={(e) => e.stopPropagation()}>
                   {editingId === voucher.id ? (
-                    <div className="space-y-3">
+                    <div className="space-y-2 bg-gray-50 p-3 rounded-lg">
                       <textarea
                         placeholder="ပြစ်ချက် သို့မဟုတ် အသိပေးလိုသည်များကို ရေးရန်..."
                         value={techNotes}
                         onChange={(e) => setTechNotes(e.target.value)}
-                        className="w-full p-2 border rounded text-sm"
+                        className="w-full p-3 border rounded text-xs resize-none"
+                        rows={2}
                       />
-                      <div className="flex gap-2 flex-wrap">
+                      <div className="flex flex-col gap-2">
                         <select
                           value={techStatus}
                           onChange={(e) => setTechStatus(e.target.value)}
-                          className="w-full p-2 border rounded text-sm bg-white"
+                          className="w-full p-3 border rounded text-xs bg-white"
                         >
                           {STATUS_OPTIONS.map((status) => (
                             <option key={status} value={status}>
@@ -229,39 +227,41 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                           value={finalCost}
                           onChange={(e) => setFinalCost(e.target.value)}
                           placeholder="Final Cost"
-                          className="p-2 border rounded text-sm"
+                          className="w-full p-3 border rounded text-xs"
                         />
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleUpdate(voucher.id);
-                          }}
-                          className="bg-green-600 text-white px-3 py-1 rounded text-sm"
-                        >
-                          ပို့မည်
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingId(null);
-                          }}
-                          className="bg-gray-400 text-white px-3 py-1 rounded text-sm"
-                        >
-                          ပယ်ဖျက်
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleUpdate(voucher.id);
+                            }}
+                            className="flex-1 bg-green-600 text-white px-3 py-2 rounded text-xs font-medium"
+                          >
+                            ပို့မည်
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingId(null);
+                            }}
+                            className="flex-1 bg-gray-400 text-white px-3 py-2 rounded text-xs font-medium"
+                          >
+                            ပယ်ဖျက်
+                          </button>
+                        </div>
                       </div>
                       <form onSubmit={(e) => handleCommentSubmit(e, voucher.id)} className="space-y-2">
                         <textarea
                           placeholder="မှတ်ချက် ထည့်သွင်းရန်..."
                           value={comment}
                           onChange={(e) => setComment(e.target.value)}
-                          className="w-full p-2 border rounded text-sm resize-none"
+                          className="w-full p-3 border rounded text-xs resize-none"
                           rows={2}
                         />
                         <button
                           type="submit"
                           disabled={!comment.trim()}
-                          className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                          className="w-full bg-blue-600 text-white px-3 py-2 rounded text-xs font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
                         >
                           ပို့မည်/Comment
                         </button>
@@ -273,7 +273,7 @@ function TechDashboard({ vouchers, role, onTechUpdate }) {
                         e.stopPropagation();
                         handleEditStart(voucher);
                       }}
-                      className="bg-blue-50 text-blue-600 px-3 py-1.5 rounded text-xs font-semibold hover:bg-blue-100"
+                      className="w-full bg-blue-50 text-blue-600 px-3 py-2 rounded text-xs font-semibold hover:bg-blue-100 active:scale-[0.98] transition-all"
                     >
                       ⚙️ တုံ့ပြန်ချက်/အခြေအနေ ပြင်ဆင်ရန်
                     </button>

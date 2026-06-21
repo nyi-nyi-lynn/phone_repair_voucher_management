@@ -32,18 +32,18 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm h-fit">
-      <h2 className="text-lg font-bold mb-4 text-gray-800">
+    <div className="bg-white p-4 rounded-xl shadow-sm h-fit">
+      <h2 className="text-sm font-bold mb-3 text-gray-800">
         🧾 တောင်းခံအသစ်ဖွင့်ရန်
       </h2>
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         <input
           type="text"
           placeholder="အမည်"
           required
           value={formData.customer_name}
           onChange={(e) => onFormDataChange({ customer_name: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -52,7 +52,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           onChange={(e) =>
             onFormDataChange({ customer_address: e.target.value })
           }
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -60,7 +60,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           required
           value={formData.customer_phone}
           onChange={(e) => onFormDataChange({ customer_phone: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -68,7 +68,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           required
           value={formData.phone_model}
           onChange={(e) => onFormDataChange({ phone_model: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -76,7 +76,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           required
           value={formData.repair_part}
           onChange={(e) => onFormDataChange({ repair_part: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -84,14 +84,14 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           placeholder="IMEI (15 ဂဏန်းရှိလျှင်သာ)"
           value={formData.imei}
           onChange={(e) => onFormDataChange({ imei: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
           placeholder="Accessories (ဥပမာ - Charger, Box)"
           value={formData.accessories}
           onChange={(e) => onFormDataChange({ accessories: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="text"
@@ -100,7 +100,7 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           onChange={(e) =>
             onFormDataChange({ device_condition: e.target.value })
           }
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <input
           type="number"
@@ -111,19 +111,19 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
           onChange={(e) =>
             onFormDataChange({ estimated_cost: e.target.value })
           }
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs"
         />
         <select
           value={formData.priority}
           onChange={(e) => onFormDataChange({ priority: e.target.value })}
-          className="w-full p-2 border rounded"
+          className="w-full p-3 border rounded text-xs bg-white"
         >
           <option value="normal">normal</option>
           <option value="urgent">urgent</option>
           <option value="vip">vip</option>
         </select>
-        <div className="space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <input
               type="text"
               placeholder="ဖုန်း Password (PIN / Pattern ဖော်ပြချက်)"
@@ -131,38 +131,40 @@ function SalesDashboard({ formData, onFormDataChange, onCreateVoucher }) {
               onChange={(e) =>
                 onFormDataChange({ device_password: e.target.value })
               }
-              className="flex-1 w-full p-2 border rounded"
+              className="w-full p-3 border rounded text-xs"
             />
             <button
               type="button"
               onClick={() => setPatternOpen((prev) => !prev)}
-              className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+              className="w-full rounded-md bg-blue-600 px-4 py-2 text-white text-xs font-medium hover:bg-blue-700 active:scale-[0.98] transition-all"
             >
               Pattern ဖြင့်မှတ်ရန်
             </button>
           </div>
 
           {patternOpen && (
-            <PatternPad
-              onPatternChange={handlePatternChange}
-              onClear={handlePatternClear}
-            />
+            <div className="w-full">
+              <PatternPad
+                onPatternChange={handlePatternChange}
+                onClear={handlePatternClear}
+              />
+            </div>
           )}
         </div>
         <textarea
           placeholder="Service အတွက် မှတ်ချက်များ (ဥပမာ - ပစ္စည်းဝယ်ယူရန် စစ်ပေးပါ)"
           value={formData.staff_notes}
           onChange={(e) => onFormDataChange({ staff_notes: e.target.value })}
-          className="w-full p-2 border rounded h-24"
+          className="w-full p-3 border rounded text-xs resize-none h-20"
         />
         {errorMessage && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 border border-red-200">
             {errorMessage}
           </p>
         )}
         <button
           type="submit"
-          className="w-full bg-blue-600 text-white p-2 rounded font-medium hover:bg-blue-700"
+          className="w-full bg-blue-600 text-white p-3 rounded text-xs font-medium hover:bg-blue-700 active:scale-[0.98] transition-all"
         >
           တောင်းခံသိမ်းပြီး ဆာဗစ်ထံပို့မည်
         </button>

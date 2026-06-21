@@ -30,7 +30,11 @@ function App() {
     const fetchVouchers = async () => {
       const { data, error } = await supabase
         .from("vouchers")
-        .select("*")
+        .select(`
+          *,
+          created_by_profile:created_by(full_name),
+          assigned_tech_profile:assigned_tech(full_name)
+        `)
         .order("id", { ascending: false });
 
       if (!error) {
@@ -44,7 +48,11 @@ function App() {
   const fetchVouchers = async () => {
     const { data, error } = await supabase
       .from("vouchers")
-      .select("*")
+      .select(`
+        *,
+        created_by_profile:created_by(full_name),
+        assigned_tech_profile:assigned_tech(full_name)
+      `)
       .order("id", { ascending: false });
 
     if (!error) {
@@ -84,13 +92,7 @@ function App() {
   const handleTechUpdate = async (id, updates) => {
     const { error } = await supabase
       .from("vouchers")
-      .update({
-        ...updates,
-        final_cost:
-          updates.final_cost === "" || updates.final_cost == null
-            ? null
-            : Number(updates.final_cost),
-      })
+      .update(updates)
       .eq("id", id);
 
     if (error) return false;

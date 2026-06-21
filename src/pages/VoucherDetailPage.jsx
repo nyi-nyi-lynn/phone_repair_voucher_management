@@ -19,7 +19,11 @@ function VoucherDetailPage() {
       setLoading(true);
       const { data, error } = await supabase
         .from("vouchers")
-        .select("*")
+        .select(`
+          *,
+          created_by_profile:created_by(full_name),
+          assigned_tech_profile:assigned_tech(full_name)
+        `)
         .eq("id", id)
         .single();
 
@@ -61,10 +65,10 @@ function VoucherDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 p-5 font-sans">
+      <div className="min-h-screen bg-gray-100 p-4 font-sans">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            <p className="text-gray-600">တင်နေသည်...</p>
+          <div className="bg-white p-4 rounded-xl shadow-sm">
+            <p className="text-xs text-gray-600">တင်နေသည်...</p>
           </div>
         </div>
       </div>
@@ -73,13 +77,13 @@ function VoucherDetailPage() {
 
   if (!voucher) {
     return (
-      <div className="min-h-screen bg-gray-100 p-5 font-sans">
+      <div className="min-h-screen bg-gray-100 p-4 font-sans">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            <p className="text-gray-600">မှတ်တမ်း မတွေ့ပါ။</p>
+          <div className="bg-white p-4 rounded-xl shadow-sm">
+            <p className="text-xs text-gray-600">မှတ်တမ်း မတွေ့ပါ။</p>
             <button
               onClick={() => navigate(-1)}
-              className="mt-4 text-blue-600 hover:text-blue-800"
+              className="mt-2 text-blue-600 hover:text-blue-800 text-xs"
             >
               နောက်သို့ ပြန်သွားရန်
             </button>
@@ -99,138 +103,136 @@ function VoucherDetailPage() {
         : "bg-gray-100 text-gray-700";
 
   return (
-    <div className="min-h-screen bg-gray-100 p-5 font-sans">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <div className="flex justify-between items-start mb-6">
+    <div className="min-h-screen bg-gray-100 p-4 font-sans pb-24">
+      <div className="max-w-4xl mx-auto space-y-4">
+        <div className="bg-white p-4 rounded-xl shadow-sm">
+          <div className="flex justify-between items-start mb-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">
+              <h1 className="text-sm font-bold text-gray-800">
                 တောင်းခံ အသေးစိတ် အချက်အလက်
               </h1>
-              <p className="text-gray-500 mt-1">တောင်းခံ ID: {voucherNumber}</p>
+              <p className="text-xs text-gray-500 mt-1">{voucherNumber}</p>
             </div>
             <button
               onClick={() => navigate(-1)}
-              className="text-blue-600 hover:text-blue-800 font-medium"
+              className="text-blue-600 hover:text-blue-800 text-xs font-medium active:scale-[0.98] transition-all"
             >
               ← နောက်သို့ ပြန်သွားရန်
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-4">
-            <span className={`px-3 py-1 rounded-full text-sm font-bold uppercase ${priorityBadgeClass}`}>
+          <div className="flex flex-wrap gap-1 mb-3">
+            <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase ${priorityBadgeClass}`}>
               {priority}
             </span>
             <StatusBadge status={voucher.status} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-3">ဖုန်းပိုင်ရှင် အချက်အလက်</h3>
-              <div className="space-y-2">
-                <p>
-                  <strong>အမည်:</strong> {voucher.customer_name}
-                </p>
-                <p>
-                  <strong>နေရပ်လိပ်စာ:</strong> {voucher.customer_address || "-"}
-                </p>
-                <p>
-                  <strong>ဖုန်းနံပါတ်:</strong> {voucher.customer_phone}
-                </p>
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-xs font-bold text-gray-700 mb-2">👤 ဖုန်းပိုင်ရှင် အချက်အလက်</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">အမည်</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.customer_name}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">ဖုန်းနံပါတ်</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.customer_phone}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded col-span-1 md:col-span-2">
+                  <p className="text-gray-500 mb-1">နေရပ်လိပ်စာ</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.customer_address || "မသတ်မှတ်ရသေး"}</p>
+                </div>
               </div>
             </div>
 
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-3">ဖုန်း အချက်အလက်</h3>
-              <div className="space-y-2">
-                <p>
-                  <strong>ဖုန်းမော်ဒယ်:</strong>{" "}
-                  <span className="text-blue-600 font-semibold">{voucher.phone_model}</span>
-                </p>
-                <p>
-                  <strong>ပြုပြင်မည့်အစိတ်အပိုင်း:</strong>{" "}
-                  <span className="text-red-500 font-semibold">{voucher.repair_part}</span>
-                </p>
-                <p>
-                  <strong>IMEI:</strong> {voucher.imei || "-"}
-                </p>
-                <p>
-                  <strong>Accessories:</strong> {voucher.accessories || "-"}
-                </p>
-                <p>
-                  <strong>Device Condition:</strong> {voucher.device_condition || "-"}
-                </p>
+            <div>
+              <h3 className="text-xs font-bold text-gray-700 mb-2">📱 ဖုန်း အချက်အလက်</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">ဖုန်းမော်ဒယ်</p>
+                  <p className="font-semibold text-blue-600 truncate">{voucher.phone_model}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">IMEI</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.imei || "-"}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">Accessories</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.accessories || "-"}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">Device Condition</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.device_condition || "-"}</p>
+                </div>
+                {voucher.device_password && (
+                  <div className={`bg-gray-50 p-2 rounded col-span-1 md:col-span-2 ${isPatternPassword(voucher.device_password) ? "bg-blue-50 border border-blue-200" : ""}`}>
+                    <p className="text-gray-500 mb-1">🔐 Device Password</p>
+                    <p className="font-semibold text-blue-600 truncate">{voucher.device_password}</p>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-3">ကုန်ကျငွေ အချက်အလက်</h3>
-              <div className="space-y-2">
-                <p>
-                  <strong>Estimated Cost:</strong> {voucher.estimated_cost ?? "-"}
-                </p>
-                <p>
-                  <strong>Final Cost:</strong> {voucher.final_cost ?? "-"}
-                </p>
+            <div>
+              <h3 className="text-xs font-bold text-gray-700 mb-2">💰 ကုန်ကျငွေ နှင့် လုပ်ဆောင်မှု အချက်အလက်</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">ခန့်မှန်းကုန်ကျငွေ</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.estimated_cost ? `${Number(voucher.estimated_cost).toLocaleString()} MMK` : "-"}</p>
+                </div>
+                <div className="bg-gray-50 p-2 rounded">
+                  <p className="text-gray-500 mb-1">နောက်ဆုံးကုန်ကျငွေ</p>
+                  <p className="font-semibold text-gray-800 truncate">{voucher.final_cost ? `${Number(voucher.final_cost).toLocaleString()} MMK` : "-"}</p>
+                </div>
+                {voucher.created_by_profile?.full_name && (
+                  <div className="bg-gray-50 p-2 rounded">
+                    <p className="text-gray-500 mb-1">ဖွင့်သူ</p>
+                    <p className="font-semibold text-gray-800 truncate">{voucher.created_by_profile.full_name}</p>
+                  </div>
+                )}
+                {voucher.assigned_tech_profile?.full_name && (
+                  <div className="bg-gray-50 p-2 rounded">
+                    <p className="text-gray-500 mb-1">တာဝန်ယူသူ</p>
+                    <p className="font-semibold text-gray-800 truncate">{voucher.assigned_tech_profile.full_name}</p>
+                  </div>
+                )}
               </div>
-            </div>
-
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-3">အခြား အချက်အလက်</h3>
-              <div className="space-y-2">
-                <p>
-                  <strong>ဖွင့်သည့်ရက်စွဲ:</strong>{" "}
-                  {new Date(voucher.created_at).toLocaleDateString("en-GB")}
-                </p>
-                <p
-                  className={`${
-                    isPatternPassword(voucher.device_password)
-                      ? "border border-blue-200 bg-blue-50 p-2 rounded"
-                      : ""
-                  }`}
-                >
-                  <strong>ဖုန်း Password:</strong> {voucher.device_password || "-"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-2">💬 အရောင်းဝန်ထမ်း မှတ်ချက်:</h3>
-              <p className="text-gray-600">{voucher.staff_notes || "-"}</p>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="font-bold text-gray-700 mb-2">🛠️ ဆာဗစ်သမား တုံ့ပြန်ချက်:</h3>
-              <p className="text-blue-600">{voucher.tech_notes || "စစ်ဆေးနေဆဲ..."}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">💬 မှတ်ချက် ထည့်သွင်းရန်</h2>
-          <form onSubmit={handleCommentSubmit} className="space-y-3">
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="မှတ်ချက် ရေးသားရန်..."
-              className="w-full p-3 border rounded-lg text-sm resize-none"
-              rows={3}
-            />
-            <button
-              type="submit"
-              disabled={!comment.trim()}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              ပို့မည်/Comment
-            </button>
-          </form>
+        <div className="bg-white p-4 rounded-xl shadow-sm">
+          <h2 className="text-sm font-bold text-gray-800 mb-3">📋 ဖြစ်စဉ်မှတ်တမ်း အပြည့်အစုံ</h2>
+          <VoucherTimeline 
+            key={timelineKey} 
+            voucherId={id} 
+            limit={null} 
+            showViewAllButton={false} 
+            legacyStaffNotes={voucher.staff_notes}
+            legacyTechNotes={voucher.tech_notes}
+          />
         </div>
+      </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">📋 ဖြစ်စဉ်မှတ်တမ်း အပြည့်အစုံ</h2>
-          <VoucherTimeline key={timelineKey} voucherId={id} limit={null} showViewAllButton={false} />
-        </div>
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg">
+        <form onSubmit={handleCommentSubmit} className="max-w-4xl mx-auto space-y-2">
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="မှတ်ချက် ရေးသားရန်..."
+            className="w-full p-3 border rounded-lg text-xs resize-none"
+            rows={2}
+          />
+          <button
+            type="submit"
+            disabled={!comment.trim()}
+            className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-[0.98] transition-all"
+          >
+            ပို့မည်/Comment
+          </button>
+        </form>
       </div>
     </div>
   );
